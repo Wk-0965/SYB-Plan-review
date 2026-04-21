@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>创业计划书评审工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f5f7fb;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px 12px 32px 12px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+            padding: 18px 14px 28px 14px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+            background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.2px;
+            padding-right: 8px;
+        }
+
+        .sub {
+            color: #5b6e8c;
+            border-left: 3px solid #3b82f6;
+            padding-left: 12px;
+            margin: 8px 0 20px 0;
+            font-weight: 400;
+            font-size: 0.8rem;
+            line-height: 1.3;
+        }
+
+        /* 表格容器支持横向滚动 (手机友好) */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 0 -4px;
+            border-radius: 20px;
+        }
+
+        .review-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            min-width: 680px;
+            background: white;
+        }
+
+        .review-table th {
+            background: #f8fafc;
+            color: #0f172a;
+            font-weight: 600;
+            padding: 12px 6px;
+            border: 1px solid #e6edf4;
+            text-align: center;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        .review-table td {
+            border: 1px solid #e6edf4;
+            padding: 10px 6px;
+            vertical-align: middle;
+            background-color: #ffffff;
+        }
+
+        .col-seq {
+            text-align: center;
+            font-weight: 600;
+            background-color: #fefce8;
+            width: 48px;
+            font-size: 0.8rem;
+        }
+
+        .col-name {
+            font-weight: 600;
+            background-color: #fef9f0;
+            min-width: 100px;
+            text-align: center;
+            font-size: 0.78rem;
+            white-space: nowrap;
+        }
+
+        .options-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .option-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 40px;
+            transition: all 0.1s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .option-item.selected {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            box-shadow: 0 1px 3px rgba(59,130,246,0.2);
+        }
+
+        .option-item input {
+            margin: 0;
+            accent-color: #2563eb;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .option-item label {
+            font-size: 0.7rem;
+            cursor: pointer;
+            color: #1e293b;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .score-cell {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            background-color: #fef9e3;
+            width: 70px;
+            white-space: nowrap;
+        }
+
+        .comment-cell {
+            background-color: #fef9f0;
+            font-size: 0.72rem;
+            line-height: 1.35;
+            color: #2c3e4e;
+            min-width: 170px;
+            word-break: break-word;
+        }
+
+        .summary-bar {
+            margin-top: 24px;
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .total-score-box {
+            background: #1e293b;
+            border-radius: 60px;
+            padding: 6px 20px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .total-score-box span:first-child {
+            font-size: 0.85rem;
+            font-weight: normal;
+        }
+
+        .grade-badge {
+            padding: 6px 24px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: #e2e8f0;
+            color: #1e293b;
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .grade-excellent {
+            background: #22c55e;
+            color: white;
+            box-shadow: 0 2px 8px rgba(34,197,94,0.3);
+        }
+        .grade-qualified {
+            background: #eab308;
+            color: #1e293b;
+        }
+        .grade-fail {
+            background: #ef4444;
+            color: white;
+        }
+
+        .comments-box {
+            background: #fefce8;
+            border-radius: 24px;
+            padding: 16px 18px;
+            margin-top: 22px;
+            border-left: 5px solid #f59e0b;
+        }
+
+        .comments-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: #334155;
+        }
+
+        .comment-item {
+            border-bottom: 1px dashed #e9e5c6;
+            padding: 6px 0;
+        }
+
+        .btn-reset {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 8px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .btn-reset:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.65rem;
+            color: #7c8ba0;
+        }
+
+        /* 手机小屏优化 */
+        @media (max-width: 640px) {
+            .container {
+                padding: 12px 10px 20px 10px;
+            }
+            h1 {
+                font-size: 1.35rem;
+            }
+            .sub {
+                font-size: 0.7rem;
+            }
+            .option-item {
+                padding: 3px 8px;
+            }
+            .option-item label {
+                font-size: 0.65rem;
+            }
+            .score-cell {
+                font-size: 0.8rem;
+            }
+            .comment-cell {
+                font-size: 0.68rem;
+                min-width: 140px;
+            }
+            .summary-bar {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .btn-reset {
+                margin-left: 0;
+                text-align: center;
+                width: 100%;
+            }
+            .grade-badge {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 创业计划书评审工具</h1>
+    <div class="sub">基于评审标准 · 每项二选一 · 自动评分并生成评语</div>
+
+    <div class="table-wrapper">
+        <table class="review-table" id="reviewTable">
+            <thead>
+                <tr>
+                    <th>序号</th>
+                    <th>考核项</th>
+                    <th colspan="3">评审选项（每组二选一）</th>
+                    <th>各项评分</th>
+                    <th>评语</th>
+                </tr>
+                <tr style="background:#f1f5f9;">
+                    <th></th><th></th>
+                    <th style="font-size:0.7rem;">维度 1</th>
+                    <th style="font-size:0.7rem;">维度 2</th>
+                    <th style="font-size:0.7rem;">维度 3（若有）</th>
+                    <th style="font-size:0.7rem;">得分</th>
+                    <th style="font-size:0.7rem;">具体评语描述</th>
+                </tr>
+            </thead>
+            <tbody id="reviewBody">
+                <!-- 动态生成10个考核项 -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="summary-bar">
+        <div class="total-score-box">
+            <span>总分</span> <span id="totalScore">0</span>
+        </div>
+        <div class="grade-badge" id="gradeBadge">—</div>
+        <button class="btn-reset" id="resetBtn">🔄 重置所有选项</button>
+    </div>
+
+    <div class="comments-box">
+        <div class="comments-title">
+            📝 综合评审评语（逐项汇总）
+        </div>
+        <div id="commentsList" class="comments-list">
+            <!-- 动态展示10条评语 -->
+        </div>
+    </div>
+    <footer>评分规则：依据创业计划书评审标准，总分≥85优秀，60~84合格，＜60不合格。</footer>
+</div>
+
+<script>
+    // ============================================================
+    // 完全基于Sheet1的评分标准，精准映射10个考核项
+    // 手机优化: 无任何Sheet1/Sheet2外部文字描述，干净简洁
+    // 第3项「市场评估」严格按照 准确/合理 组合映射 (5,4,3,2)
+    // ============================================================
+
+    // ---------- 1. 企业概况 (详细/不详细 , 完整/不完整) ----------
+    function getScoreAndComment_Enterprise(detailFlag, completeFlag) {
+        if (detailFlag && completeFlag) return { score: 5, comment: "企业概况内容填写详细，完整" };
+        if (!detailFlag && completeFlag) return { score: 4, comment: "企业概况内容填写不详细，完整" };
+        if (detailFlag && !completeFlag) return { score: 3, comment: "企业概况内容填写详细，不完整" };
+        return { score: 2, comment: "企业概况内容填写不详细，不完整" };
+    }
+
+    // ---------- 2. 创业者个人情况 (详细/不详细 , 完整/不完整) ----------
+    function getScoreAndComment_Personal(detailFlag, completeFlag) {
+        if (detailFlag && completeFlag) return { score: 5, comment: "创业者个人情况内容填写详细，完整" };
+        if (!detailFlag && completeFlag) return { score: 4, comment: "创业者个人情况内容填写不详细，完整" };
+        if (detailFlag && !completeFlag) return { score: 3, comment: "创业者个人情况内容填写详细，不完整" };
+        return { score: 2, comment: "创业者个人情况内容填写不详细，不完整" };
+    }
+
+    // ---------- 3. 市场评估 (准确/不准确 , 合理/不合理) 严格参照Sheet1 ----------
+    function getScoreAndComment_Market(accurateFlag, reasonableFlag) {
+        if (accurateFlag && reasonableFlag) return { score: 5, comment: "市场分析判断准确，合理" };
+        if (!accurateFlag && reasonableFlag) return { score: 4, comment: "市场分析判断不准确，合理" };
+        if (accurateFlag && !reasonableFlag) return { score: 3, comment: "市场分析判断准确，不合理" };
+        return { score: 2, comment: "市场分析判断不准确，不合理" };
+    }
+
+    // ---------- 4. 市场营销计划 (详细/不详细, 完整/不完整, 合理/不合理) ----------
+    function getScoreAndComment_Marketing(detailFlag, completeFlag, reasonableFlag) {
+        if (detailFlag && completeFlag && reasonableFlag) return { score: 10, comment: "营销计划填写详细，完整，合理" };
+        if (!detailFlag && completeFlag && reasonableFlag) return { score: 9.5, comment: "营销计划填写不详细，完整，合理" };
+        if (detailFlag && !completeFlag && reasonableFlag) return { score: 9, comment: "营销计划填写详细，不完整，合理" };
+        if (detailFlag && completeFlag && !reasonableFlag) return { score: 8.5, comment: "营销计划填写详细，完整，不合理" };
+        if (!detailFlag && !completeFlag && reasonableFlag) return { score: 8, comment: "营销计划填写不详细，不完整，合理" };
+        if (detailFlag && !completeFlag && !reasonableFlag) return { score: 7, comment: "营销计划填写详细，不完整，不合理" };
+        if (!detailFlag && completeFlag && !reasonableFlag) return { score: 6, comment: "营销计划填写不详细，完整，不合理" };
+        return { score: 5, comment: "营销计划填写不详细，不完整，不合理" };
+    }
+
+    // ---------- 5. 企业组织结构 (完整/不完整, 合理/不合理, 符合实际需求/不符合) ----------
+    function getScoreAndComment_Org(completeFlag, reasonableFlag, practicalFlag) {
+        if (completeFlag && reasonableFlag && practicalFlag) return { score: 5, comment: "组织架构完整，合理，符合实际需求" };
+        if (!completeFlag && reasonableFlag && practicalFlag) return { score: 4.7, comment: "组织架构不完整，合理，符合实际需求" };
+        if (completeFlag && !reasonableFlag && practicalFlag) return { score: 4.4, comment: "组织架构完整，不合理，符合实际需求" };
+        if (completeFlag && reasonableFlag && !practicalFlag) return { score: 4.1, comment: "组织架构完整，合理，不符合实际需求" };
+        if (!completeFlag && !reasonableFlag && practicalFlag) return { score: 4, comment: "组织架构不完整，不合理，符合实际需求" };
+        if (completeFlag && !reasonableFlag && !practicalFlag) return { score: 3.5, comment: "组织架构完整，不合理，不符合实际需求" };
+        if (!completeFlag && reasonableFlag && !practicalFlag) return { score: 3, comment: "组织架构不完整，合理，不符合实际需求" };
+        return { score: 2, comment: "组织架构不完整，不合理，不符合实际需求" };
+    }
+
+    // ---------- 6. 投资 (合理/不合理, 完整/不完整, 计算准确/不准确) ----------
+    function getScoreAndComment_Invest(reasonableFlag, completeFlag, accurateFlag) {
+        if (reasonableFlag && completeFlag && accurateFlag) return { score: 10, comment: "投资预测合理，完整，填写与计算准确" };
+        if (!reasonableFlag && completeFlag && accurateFlag) return { score: 9.5, comment: "投资预测不合理，完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && accurateFlag) return { score: 9, comment: "投资预测合理，不完整，填写与计算准确" };
+        if (reasonableFlag && completeFlag && !accurateFlag) return { score: 8.5, comment: "投资预测合理，完整，填写与计算不准确" };
+        if (!reasonableFlag && !completeFlag && accurateFlag) return { score: 8, comment: "投资预测不合理，不完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && !accurateFlag) return { score: 7, comment: "投资预测合理，不完整，填写与计算不准确" };
+        if (!reasonableFlag && completeFlag && !accurateFlag) return { score: 6, comment: "投资预测不合理，完整，填写与计算不准确" };
+        return { score: 5, comment: "投资预测不合理，不完整，填写与计算不准确" };
+    }
+
+    // ---------- 7. 流动资金（月） ----------
+    function getScoreAndComment_Liquidity(reasonableFlag, completeFlag, accurateFlag) {
+        if (reasonableFlag && completeFlag && accurateFlag) return { score: 10, comment: "流动资金预测合理，完整，填写与计算准确" };
+        if (!reasonableFlag && completeFlag && accurateFlag) return { score: 9.5, comment: "流动资金预测不合理，完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && accurateFlag) return { score: 9, comment: "流动资金预测合理，不完整，填写与计算准确" };
+        if (reasonableFlag && completeFlag && !accurateFlag) return { score: 8.5, comment: "流动资金预测合理，完整，填写与计算不准确" };
+        if (!reasonableFlag && !completeFlag && accurateFlag) return { score: 8, comment: "流动资金预测不合理，不完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && !accurateFlag) return { score: 7, comment: "流动资金预测合理，不完整，填写与计算不准确" };
+        if (!reasonableFlag && completeFlag && !accurateFlag) return { score: 6, comment: "流动资金预测不合理，完整，填写与计算不准确" };
+        return { score: 5, comment: "流动资金预测不合理，不完整，填写与计算不准确" };
+    }
+
+    // ---------- 8. 销售收入预测 ----------
+    function getScoreAndComment_Revenue(reasonableFlag, completeFlag, accurateFlag) {
+        if (reasonableFlag && completeFlag && accurateFlag) return { score: 10, comment: "收入预测合理，完整，填写与计算准确" };
+        if (!reasonableFlag && completeFlag && accurateFlag) return { score: 9.5, comment: "收入预测不合理，完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && accurateFlag) return { score: 9, comment: "收入预测合理，不完整，填写与计算准确" };
+        if (reasonableFlag && completeFlag && !accurateFlag) return { score: 8.5, comment: "收入预测合理，完整，填写与计算不准确" };
+        if (!reasonableFlag && !completeFlag && accurateFlag) return { score: 8, comment: "收入预测不合理，不完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && !accurateFlag) return { score: 7, comment: "收入预测合理，不完整，填写与计算不准确" };
+        if (!reasonableFlag && completeFlag && !accurateFlag) return { score: 6, comment: "收入预测不合理，完整，填写与计算不准确" };
+        return { score: 5, comment: "收入预测不合理，不完整，填写与计算不准确" };
+    }
+
+    // ---------- 9. 销售与成本计划 (利润预测) 分值范围20~11 ----------
+    function getScoreAndComment_Profit(reasonableFlag, completeFlag, accurateFlag) {
+        if (reasonableFlag && completeFlag && accurateFlag) return { score: 20, comment: "利润预测合理，完整，填写与计算准确" };
+        if (!reasonableFlag && completeFlag && accurateFlag) return { score: 19.5, comment: "利润预测不合理，完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && accurateFlag) return { score: 18, comment: "利润预测合理，不完整，填写与计算准确" };
+        if (reasonableFlag && completeFlag && !accurateFlag) return { score: 16.5, comment: "利润预测合理，完整，填写与计算不准确" };
+        if (!reasonableFlag && !completeFlag && accurateFlag) return { score: 16, comment: "利润预测不合理，不完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && !accurateFlag) return { score: 14, comment: "利润预测合理，不完整，填写与计算不准确" };
+        if (!reasonableFlag && completeFlag && !accurateFlag) return { score: 12, comment: "利润预测不合理，完整，填写与计算不准确" };
+        return { score: 11, comment: "利润预测不合理，不完整，填写与计算不准确" };
+    }
+
+    // ---------- 10. 现金流量计划 ----------
+    function getScoreAndComment_Cash(reasonableFlag, completeFlag, accurateFlag) {
+        if (reasonableFlag && completeFlag && accurateFlag) return { score: 20, comment: "现金流预测合理，完整，填写与计算准确" };
+        if (!reasonableFlag && completeFlag && accurateFlag) return { score: 19.5, comment: "现金流预测不合理，完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && accurateFlag) return { score: 18, comment: "现金流预测合理，不完整，填写与计算准确" };
+        if (reasonableFlag && completeFlag && !accurateFlag) return { score: 16.5, comment: "现金流预测合理，完整，填写与计算不准确" };
+        if (!reasonableFlag && !completeFlag && accurateFlag) return { score: 16, comment: "现金流预测不合理，不完整，填写与计算准确" };
+        if (reasonableFlag && !completeFlag && !accurateFlag) return { score: 14, comment: "现金流预测合理，不完整，填写与计算不准确" };
+        if (!reasonableFlag && completeFlag && !accurateFlag) return { score: 12, comment: "现金流预测不合理，完整，填写与计算不准确" };
+        return { score: 11, comment: "现金流预测不合理，不完整，填写与计算不准确" };
+    }
+
+    // 元数据配置（完全依照考核项顺序）
+    const itemsMeta = [
+        { id: 0, name: "企业概况", type: "twoDim", fields: ["detail", "complete"], handler: getScoreAndComment_Enterprise, labels: { detail: ["详细","不详细"], complete: ["完整","不完整"] } },
+        { id: 1, name: "创业者个人情况", type: "twoDim", fields: ["detail", "complete"], handler: getScoreAndComment_Personal, labels: { detail: ["详细","不详细"], complete: ["完整","不完整"] } },
+        { id: 2, name: "市场评估", type: "twoDim", fields: ["accurate", "reasonable"], handler: getScoreAndComment_Market, labels: { accurate: ["准确","不准确"], reasonable: ["合理","不合理"] } },
+        { id: 3, name: "市场营销计划", type: "threeDim", fields: ["detail", "complete", "reasonable"], handler: getScoreAndComment_Marketing, labels: { detail: ["详细","不详细"], complete: ["完整","不完整"], reasonable: ["合理","不合理"] } },
+        { id: 4, name: "企业组织结构", type: "threeDim", fields: ["complete", "reasonable", "practical"], handler: getScoreAndComment_Org, labels: { complete: ["完整","不完整"], reasonable: ["合理","不合理"], practical: ["符合实际需求","不符合实际需求"] } },
+        { id: 5, name: "投资", type: "threeDim", fields: ["reasonable", "complete", "accurate"], handler: getScoreAndComment_Invest, labels: { reasonable: ["合理","不合理"], complete: ["完整","不完整"], accurate: ["准确","不准确"] } },
+        { id: 6, name: "流动资金（月）", type: "threeDim", fields: ["reasonable", "complete", "accurate"], handler: getScoreAndComment_Liquidity, labels: { reasonable: ["合理","不合理"], complete: ["完整","不完整"], accurate: ["准确","不准确"] } },
+        { id: 7, name: "销售收入预测", type: "threeDim", fields: ["reasonable", "complete", "accurate"], handler: getScoreAndComment_Revenue, labels: { reasonable: ["合理","不合理"], complete: ["完整","不完整"], accurate: ["准确","不准确"] } },
+        { id: 8, name: "销售与成本计划", type: "threeDim", fields: ["reasonable", "complete", "accurate"], handler: getScoreAndComment_Profit, labels: { reasonable: ["合理","不合理"], complete: ["完整","不完整"], accurate: ["准确","不准确"] } },
+        { id: 9, name: "现金流量计划", type: "threeDim", fields: ["reasonable", "complete", "accurate"], handler: getScoreAndComment_Cash, labels: { reasonable: ["合理","不合理"], complete: ["完整","不完整"], accurate: ["准确","不准确"] } }
+    ];
+
+    let state = [];
+    let scores = new Array(10).fill(0);
+    let comments = new Array(10).fill("");
+
+    function initState() {
+        state = itemsMeta.map(meta => {
+            const obj = {};
+            if (meta.type === "twoDim") {
+                if (meta.name === "市场评估") {
+                    obj.accurate = true;
+                    obj.reasonable = true;
+                } else {
+                    obj.detail = true;
+                    obj.complete = true;
+                }
+            } else {
+                for (let f of meta.fields) {
+                    obj[f] = true;
+                }
+            }
+            return obj;
+        });
+    }
+
+    function updateItemScore(index) {
+        const meta = itemsMeta[index];
+        const cur = state[index];
+        let result;
+        if (meta.type === "twoDim") {
+            if (meta.name === "市场评估") {
+                result = meta.handler(cur.accurate, cur.reasonable);
+            } else {
+                result = meta.handler(cur.detail, cur.complete);
+            }
+        } else {
+            const args = meta.fields.map(field => cur[field]);
+            result = meta.handler(...args);
+        }
+        scores[index] = result.score;
+        comments[index] = result.comment;
+        return result;
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('reviewBody');
+        tbody.innerHTML = '';
+        for (let i = 0; i < itemsMeta.length; i++) {
+            const meta = itemsMeta[i];
+            const cur = state[i];
+            const row = document.createElement('tr');
+
+            const tdSeq = document.createElement('td'); tdSeq.className = 'col-seq'; tdSeq.innerText = (i+1);
+            const tdName = document.createElement('td'); tdName.className = 'col-name'; tdName.innerText = meta.name;
+
+            const tdOptions = document.createElement('td'); tdOptions.colSpan = 3;
+            const optionsDiv = document.createElement('div'); optionsDiv.className = 'options-group';
+
+            const fieldList = meta.fields;
+            const labelMap = meta.labels;
+
+            fieldList.forEach(field => {
+                const [posLabel, negLabel] = labelMap[field];
+                const posWrapper = document.createElement('div');
+                posWrapper.className = `option-item ${cur[field] === true ? 'selected' : ''}`;
+                const radioPos = document.createElement('input');
+                radioPos.type = 'radio';
+                radioPos.name = `row_${i}_${field}`;
+                radioPos.value = 'true';
+                radioPos.checked = cur[field] === true;
+                radioPos.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        state[i][field] = true;
+                        updateItemScore(i);
+                        fullRefresh();
+                    }
+                });
+                const labelPos = document.createElement('label'); labelPos.innerText = posLabel;
+                posWrapper.appendChild(radioPos); posWrapper.appendChild(labelPos);
+
+                const negWrapper = document.createElement('div');
+                negWrapper.className = `option-item ${cur[field] === false ? 'selected' : ''}`;
+                const radioNeg = document.createElement('input');
+                radioNeg.type = 'radio';
+                radioNeg.name = `row_${i}_${field}`;
+                radioNeg.value = 'false';
+                radioNeg.checked = cur[field] === false;
+                radioNeg.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        state[i][field] = false;
+                        updateItemScore(i);
+                        fullRefresh();
+                    }
+                });
+                const labelNeg = document.createElement('label'); labelNeg.innerText = negLabel;
+                negWrapper.appendChild(radioNeg); negWrapper.appendChild(labelNeg);
+
+                optionsDiv.appendChild(posWrapper);
+                optionsDiv.appendChild(negWrapper);
+                optionsDiv.appendChild(document.createTextNode(' '));
+            });
+            tdOptions.appendChild(optionsDiv);
+
+            const tdScore = document.createElement('td'); tdScore.className = 'score-cell'; tdScore.innerText = scores[i].toFixed(1);
+            const tdComment = document.createElement('td'); tdComment.className = 'comment-cell'; tdComment.innerText = comments[i];
+
+            row.appendChild(tdSeq); row.appendChild(tdName); row.appendChild(tdOptions);
+            row.appendChild(tdScore); row.appendChild(tdComment);
+            tbody.appendChild(row);
+        }
+
+        const total = scores.reduce((acc, v) => acc + v, 0);
+        document.getElementById('totalScore').innerText = total.toFixed(1);
+        const gradeBadge = document.getElementById('gradeBadge');
+        let gradeText = "", gradeClass = "";
+        if (total >= 85) { gradeText = "优秀 ★"; gradeClass = "grade-excellent"; }
+        else if (total >= 60) { gradeText = "合格 ✓"; gradeClass = "grade-qualified"; }
+        else { gradeText = "不合格 ✗"; gradeClass = "grade-fail"; }
+        gradeBadge.innerText = gradeText;
+        gradeBadge.className = `grade-badge ${gradeClass}`;
+
+        const commentsDiv = document.getElementById('commentsList');
+        commentsDiv.innerHTML = itemsMeta.map((meta, idx) => `<div class="comment-item"><strong>${idx+1}. ${meta.name}</strong>：${comments[idx]}</div>`).join('');
+    }
+
+    function fullRefresh() {
+        for(let i=0; i<itemsMeta.length; i++) updateItemScore(i);
+        renderTable();
+    }
+
+    function resetAll() {
+        initState();
+        for(let i=0; i<itemsMeta.length; i++) updateItemScore(i);
+        renderTable();
+    }
+
+    initState();
+    for(let i=0; i<itemsMeta.length; i++) updateItemScore(i);
+    renderTable();
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+</script>
+</body>
+</html>
